@@ -75,3 +75,14 @@ Debug 不用 Mixin，也不借用其他附属的包名。它只调用各宿主�
 - 按标签设置疲劳后数值与设定一致；
 - 每条新命令的 Tab 补全；
 - 新生成的真炁卫道士可以 `qi set` 并补满。
+
+## 构建与测试
+
+不需要维护者用的 kz 脚本。装好 JDK 25，把 [Kizuna-Meridian-Mod-Framework](https://github.com/Kizunad/Kizuna-Meridian-Mod-Framework) 和本仓克隆到同一个目录，在本仓目录运行：
+
+```sh
+python3 ../Kizuna-Meridian-Mod-Framework/scripts/siblings.py
+./gradlew test
+```
+
+`siblings.py` 克隆缺的兄弟仓，并编好编译时要读的别的仓 JAR。GameTest、客户端验收和提 PR 的约定见[参与开发](https://github.com/Kizunad/Kizuna-Meridian-Mod-Framework/blob/main/CONTRIBUTING.md)。
