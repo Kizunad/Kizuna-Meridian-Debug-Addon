@@ -70,7 +70,7 @@ public final class QiMixTest {
 
         List<String> lines = QiChangeReport.lines(Optional.of(before), after, "", false);
 
-        assertEquals(List.of("a：+0.3 元 火·气态，+0.12 元 qi_variants:withering·气态，−0.02 元 无属性·游离态"), lines);
+        assertEquals(List.of("a：+0.3 真元 火·气态，+0.12 真元 qi_variants:withering·气态，−0.02 真元 无属性·游离态"), lines);
         assertTrue(QiChangeReport.lines(Optional.of(after), after, "", false).isEmpty());
         assertTrue(QiChangeReport.lines(Optional.of(before), after, "b", false).isEmpty());
     }

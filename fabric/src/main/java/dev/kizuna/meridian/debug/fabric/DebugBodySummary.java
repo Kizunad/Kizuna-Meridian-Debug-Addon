@@ -25,6 +25,19 @@ final class DebugBodySummary {
         // 摘要不保存派生状态。
     }
 
+    /** 玩家看到的境界名，不直接打协议枚举名。 */
+    static String realmName(dev.kizuna.meridian.protocol.pb.BodyMessages.Realm realm) {
+        return switch (realm) {
+            case WANDERING_QI -> "游炁";
+            case TRUE_QI -> "真炁";
+            case ESSENCE_TRANSFORMATION -> "化元";
+            case ESSENCE_CONDENSATION -> "凝元";
+            case HEAVENLY_PATTERN -> "天纹";
+            case VOID_TRANSFORMATION -> "化虚";
+            default -> "未定";
+        };
+    }
+
     static String summary(BodySnapshot message) {
         dev.kizuna.meridian.core.BodySnapshot body = BodyProtobuf.fromMessage(message);
         QiInventory lumen = lumenInventory(message);
@@ -32,14 +45,14 @@ final class DebugBodySummary {
         var vitality = message.getVitality();
         StringBuilder text = new StringBuilder();
         text.append("身体 ").append(message.getId()).append('\n');
-        text.append("境界：").append(message.getRealm().name()).append('\n');
-        text.append(String.format(java.util.Locale.ROOT, "真元：%.4f / %.4f 元\n",
+        text.append("境界：").append(realmName(message.getRealm())).append('\n');
+        text.append(String.format(java.util.Locale.ROOT, "真元：%.4f / %.4f 真元\n",
                 lumen.getEntriesList().stream().mapToDouble(Qi::getAmount).sum(), lumenCapacity));
         text.append(String.format(java.util.Locale.ROOT, "寿元：年龄 %.2f / 寿限 %.2f 秒，已扣 %.2f 秒\n",
                 vitality.getAgeSeconds(), vitality.getLifespanLimitSeconds(), vitality.getSpentLifespanSeconds()));
-        text.append("死亡：").append(vitality.getDead()).append('\n');
+        text.append("是否死亡：").append(vitality.getDead() ? "是" : "否").append('\n');
         text.append("四肢有效力量：").append(limbStrengths(body, message)).append('\n');
-        text.append("疲劳最高五块：").append(topFatigue(message));
+        text.append("疲劳最高的五个部位：").append(topFatigue(message));
         return text.toString();
     }
 

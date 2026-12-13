@@ -336,7 +336,7 @@ public final class DebugFabric implements ModInitializer {
         // 首行写范围内该账户的实际总量；其后每条有变化的经脉一行，写各属性、形态增减了多少元。
         Optional<BodySnapshot> after = DebugBodyAccess.inspect(living);
         double total = after.map(body -> accountTotal(body, change.meridianId(), change.account())).orElse(0.0);
-        StringBuilder text = new StringBuilder(String.format(java.util.Locale.ROOT, "%s：%s / %s%s = %.4f 元",
+        StringBuilder text = new StringBuilder(String.format(java.util.Locale.ROOT, "%s：%s / %s%s = %.4f 真元",
                 change.done(), living.getName().getString(), scopeLabel(change.meridianId()),
                 change.account().label(), total));
         boolean wall = change.account() == DebugCommands.QiAccount.WALL;

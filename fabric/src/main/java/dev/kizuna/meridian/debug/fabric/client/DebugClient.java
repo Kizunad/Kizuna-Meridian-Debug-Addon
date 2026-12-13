@@ -239,13 +239,17 @@ public final class DebugClient implements ClientModInitializer {
     }
 
     private static String status(BodySnapshot body) {
-        // 当前协议没有独立部位伤病枚举，展示已有经脉条件；全部完整时显示正常。
+        // 当前协议没有独立部位伤病枚举，展示已有经脉条件；全部完整时显示完好。
         for (var state : body.getMeridianStatesList()) {
             if (state.getCondition() != MeridianCondition.INTACT) {
-                return state.getCondition().name();
+                return switch (state.getCondition()) {
+                    case LEAKING -> "破漏";
+                    case SEVERED -> "断裂";
+                    default -> "完好";
+                };
             }
         }
-        return "正常";
+        return "完好";
     }
 
     private static boolean isHoldingLens(Minecraft client) {

@@ -32,8 +32,8 @@ public final class QiChangeReport {
             QiPhase.GAS, "气态",
             QiPhase.LIQUID, "液态",
             QiPhase.SOLID, "固态",
-            QiPhase.ORDERED, "有序态",
-            QiPhase.COHERENT, "相干态");
+            QiPhase.ORDERED, "结晶态",
+            QiPhase.COHERENT, "精纯态");
 
     private QiChangeReport() {
         // 只比较两份快照，不读宿主。
@@ -65,7 +65,7 @@ public final class QiChangeReport {
         previous.getEntriesList().forEach(qi -> delta.merge(kind(qi), -qi.getAmount(), Double::sum));
         return delta.entrySet().stream()
                 .filter(entry -> Math.abs(entry.getValue()) > VISIBLE_CHANGE)
-                .map(entry -> signed(entry.getValue()) + " 元 " + attributeLabel(entry.getKey().attribute())
+                .map(entry -> signed(entry.getValue()) + " 真元 " + attributeLabel(entry.getKey().attribute())
                         + "·" + PHASE_LABELS.get(entry.getKey().phase()))
                 .collect(Collectors.joining("，"));
     }

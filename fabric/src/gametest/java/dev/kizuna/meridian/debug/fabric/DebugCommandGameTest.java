@@ -289,7 +289,7 @@ public final class DebugCommandGameTest {
         int before = online.chat().size();
         assertCommand(context, source, "meridian body status full");
         String summary = String.join("\n", newLines(online, before));
-        boolean complete = summary.contains("境界：" + body.getRealm().name()) && summary.contains("真元：");
+        boolean complete = summary.contains("境界：" + DebugBodySummary.realmName(body.getRealm())) && summary.contains("真元：");
         context.assertTrue(complete, "身体摘要缺少境界或真元：" + summary);
     }
 
