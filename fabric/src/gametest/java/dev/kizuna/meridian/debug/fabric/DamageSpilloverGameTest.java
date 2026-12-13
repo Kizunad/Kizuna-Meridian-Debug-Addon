@@ -6,13 +6,11 @@ import dev.kizuna.meridian.protocol.pb.BodyMessages.HealthTarget;
 import dev.kizuna.meridian.protocol.pb.HealthMessages.DamageBody;
 import dev.kizuna.meridian.protocol.pb.HealthMessages.DamageKind;
 import dev.kizuna.meridian.protocol.pb.MeridianMessages.BodyCommand;
-import dev.kizuna.meridian.vanilla.DamagePreferences;
 import dev.kizuna.meridian.vanilla.fabric.VanillaDamageFabric;
-import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -123,11 +121,11 @@ public final class DamageSpilloverGameTest {
     private static VanillaDamageFabric.DamageEvent hitArm(GameTestHelper context, LivingEntity target, float amount) {
         // 只控制服务端随机种子，命中选择、护甲、事务和观察回调都走真实入口。
         installObserver();
-        BodySnapshot body = DebugBodyAccess.inspect(target).orElseThrow();
+        DamageSource source = target.damageSources().generic();
         target.invulnerableTime = 0;
-        target.getRandom().setSeed(armSeed(body));
+        target.getRandom().setSeed(armSeed(target, source));
         int previous = EVENTS.size();
-        context.assertTrue(target.hurtServer(context.getLevel(), target.damageSources().generic(), amount),
+        context.assertTrue(target.hurtServer(context.getLevel(), source, amount),
                 "实体拒绝伤害");
         List<VanillaDamageFabric.DamageEvent> events = EVENTS.subList(previous, EVENTS.size()).stream()
                 .filter(event -> event.target() == target).toList();
@@ -137,14 +135,11 @@ public final class DamageSpilloverGameTest {
         return event;
     }
 
-    private static long armSeed(BodySnapshot body) {
-        // 使用当前测试服配置寻找确定性种子，不修改运行配置或生产选点逻辑。
-        var file = FabricLoader.getInstance().getConfigDir().resolve("meridian-vanilla-damage.toml");
-        DamagePreferences preferences = DamagePreferences.load(file);
+    private static long armSeed(LivingEntity target, DamageSource source) {
+        // 用生产侧的选点查询挑种子：瞄准组规则（如无攻击者的伤不落头颈）变了也跟着走。
         for (long seed = 0; seed < MAX_SEED; seed++) {
-            double roll = RandomSource.create(seed).nextDouble();
-            var selected = preferences.select(body, "minecraft:unknown", roll).orElseThrow();
-            if (selected.getPartId().equals(ARM)) {
+            target.getRandom().setSeed(seed);
+            if (VanillaDamageFabric.aimedPart(target, source).filter(ARM::equals).isPresent()) {
                 return seed;
             }
         }

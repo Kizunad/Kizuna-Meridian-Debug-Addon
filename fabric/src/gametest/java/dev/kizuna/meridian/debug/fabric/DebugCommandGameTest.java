@@ -26,6 +26,7 @@ import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Locale;
@@ -219,6 +220,8 @@ public final class DebugCommandGameTest {
         var source = source(online);
         assertCommand(context, source, "meridian watch leap on");
         context.assertTrue(TechniqueStatusBenefits.active(online.player).isPresent(), "施放没有留下轻身状态");
+        // 服务端看脚下有没有碰撞，不认客户端报的着地，得真垫一块地。
+        context.setBlock(new BlockPos(PLAYER_X, PLAYER_Y - 1, PLAYER_Z), Blocks.STONE);
         online.player.setOnGround(true /* onGround */);
         int before = online.chat().size();
         context.assertTrue(TechniqueLeaps.jump(online.player) == TechniqueLeaps.Jump.LEAP, "轻身状态下没有跃步");
